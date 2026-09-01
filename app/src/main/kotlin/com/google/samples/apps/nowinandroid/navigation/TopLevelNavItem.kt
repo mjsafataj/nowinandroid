@@ -23,9 +23,11 @@ import com.google.samples.apps.nowinandroid.core.designsystem.icon.NiaIcons
 import com.google.samples.apps.nowinandroid.feature.bookmarks.api.navigation.BookmarksNavKey
 import com.google.samples.apps.nowinandroid.feature.foryou.api.navigation.ForYouNavKey
 import com.google.samples.apps.nowinandroid.feature.interests.api.navigation.InterestsNavKey
+import com.google.samples.apps.nowinandroid.feature.news.api.navigation.OkNewsNavKey
 import com.google.samples.apps.nowinandroid.feature.bookmarks.api.R as bookmarksR
 import com.google.samples.apps.nowinandroid.feature.foryou.api.R as forYouR
 import com.google.samples.apps.nowinandroid.feature.search.api.R as searchR
+import com.google.samples.apps.nowinandroid.feature.news.api.R as newsR
 
 /**
  * Type for the top level navigation items in the application. Contains UI information about the
@@ -43,6 +45,12 @@ data class TopLevelNavItem(
     val unselectedIcon: ImageVector,
     @StringRes val iconTextId: Int,
     @StringRes val titleTextId: Int,
+)
+val OK_NEWS = TopLevelNavItem(
+    selectedIcon = NiaIcons.Newspaper,
+    unselectedIcon = NiaIcons.NewspaperBorder,
+    iconTextId = newsR.string.feature_news_api_title,
+    titleTextId = newsR.string.feature_news_api_title,
 )
 
 val FOR_YOU = TopLevelNavItem(
@@ -67,6 +75,7 @@ val INTERESTS = TopLevelNavItem(
 )
 
 val TOP_LEVEL_NAV_ITEMS = mapOf(
+    OkNewsNavKey to OK_NEWS,
     ForYouNavKey to FOR_YOU,
     BookmarksNavKey to BOOKMARKS,
     InterestsNavKey(null) to INTERESTS,
