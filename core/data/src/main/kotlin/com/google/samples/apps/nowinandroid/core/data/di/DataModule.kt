@@ -22,6 +22,8 @@ import com.google.samples.apps.nowinandroid.core.data.repository.NewsRepository
 import com.google.samples.apps.nowinandroid.core.data.repository.OfflineFirstNewsRepository
 import com.google.samples.apps.nowinandroid.core.data.repository.OfflineFirstTopicsRepository
 import com.google.samples.apps.nowinandroid.core.data.repository.OfflineFirstUserDataRepository
+import com.google.samples.apps.nowinandroid.core.data.repository.OkNewsRepository
+import com.google.samples.apps.nowinandroid.core.data.repository.OkNewsRepositoryImpl
 import com.google.samples.apps.nowinandroid.core.data.repository.RecentSearchRepository
 import com.google.samples.apps.nowinandroid.core.data.repository.SearchContentsRepository
 import com.google.samples.apps.nowinandroid.core.data.repository.TopicsRepository
@@ -48,6 +50,11 @@ abstract class DataModule {
     internal abstract fun bindsNewsResourceRepository(
         newsRepository: OfflineFirstNewsRepository,
     ): NewsRepository
+
+    @Binds
+    internal abstract fun bindsOkNewsRepository(
+        newsRepository: OkNewsRepositoryImpl,
+    ): OkNewsRepository
 
     @Binds
     internal abstract fun bindsUserDataRepository(

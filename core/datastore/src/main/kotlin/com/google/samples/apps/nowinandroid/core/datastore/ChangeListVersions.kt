@@ -22,4 +22,5 @@ package com.google.samples.apps.nowinandroid.core.datastore
 data class ChangeListVersions(
     val topicVersion: Int = -1,
     val newsResourceVersion: Int = -1,
+    val okNewsVersion: Int = -1,
 )

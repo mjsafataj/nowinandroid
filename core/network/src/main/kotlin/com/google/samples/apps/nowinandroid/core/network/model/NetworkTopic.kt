@@ -16,12 +16,14 @@
 
 package com.google.samples.apps.nowinandroid.core.network.model
 
+import android.annotation.SuppressLint
 import com.google.samples.apps.nowinandroid.core.model.data.Topic
 import kotlinx.serialization.Serializable
 
 /**
  * Network representation of [Topic]
  */
+@SuppressLint("UnsafeOptInUsageError")
 @Serializable
 data class NetworkTopic(
     val id: String,

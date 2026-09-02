@@ -22,7 +22,10 @@ import coil.ImageLoader
 import coil.decode.SvgDecoder
 import coil.util.DebugLogger
 import com.google.samples.apps.nowinandroid.core.network.BuildConfig
+import com.google.samples.apps.nowinandroid.core.network.OkNewsNetworkDataSource
 import com.google.samples.apps.nowinandroid.core.network.demo.DemoAssetManager
+import com.google.samples.apps.nowinandroid.core.network.retrofit.RetrofitOkNewsNetwork
+import dagger.Lazy
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -30,6 +33,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import okhttp3.Call
+import okhttp3.Call.Factory
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import javax.inject.Singleton
@@ -64,6 +68,12 @@ internal object NetworkModule {
             )
             .build()
     }
+
+    @Provides
+    fun provideOkNewsNetworkDataSource(
+        networkJson: Json,
+        okhttpCallFactory: Lazy<Factory>,
+    ): OkNewsNetworkDataSource = RetrofitOkNewsNetwork(networkJson, okhttpCallFactory)
 
     /**
      * Since we're displaying SVGs in the app, Coil needs an ImageLoader which supports this
