@@ -16,6 +16,7 @@
 
 package com.google.samples.apps.nowinandroid.core.data.repository
 
+import android.util.Log
 import com.google.samples.apps.nowinandroid.core.common.network.Dispatcher
 import com.google.samples.apps.nowinandroid.core.common.network.NiaDispatchers.IO
 import com.google.samples.apps.nowinandroid.core.common.result.Result
@@ -57,10 +58,9 @@ internal class OkNewsRepositoryImpl @Inject constructor(
         flow<Result<List<OkNews>>> {
             val response = network.getOkNews()
 
-            val news = response.entries.flatMap { (category, items) ->
-                items.map { item ->
+            val news = response.entries.reversed().flatMap { (category, items) ->
+                items.reversed().map { item ->
                     val news = item.asExternalModel()
-
                     OkNewsEntity(
                         id = news.title + news.source,
                         link = news.link,
@@ -71,6 +71,7 @@ internal class OkNewsRepositoryImpl @Inject constructor(
                         category = category,
                         time = System.nanoTime().toString(),
                     )
+
                 }
             }
 

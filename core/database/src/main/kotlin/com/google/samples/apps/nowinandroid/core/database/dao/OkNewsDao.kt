@@ -29,7 +29,7 @@ import kotlinx.coroutines.flow.Flow
  */
 @Dao
 interface OkNewsDao {
-    @Query("SELECT * FROM ok_news")
+    @Query("SELECT * FROM ok_news order by time desc")
     fun getAllNews(): Flow<List<OkNewsEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
