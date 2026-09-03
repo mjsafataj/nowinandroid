@@ -20,12 +20,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.samples.apps.nowinandroid.core.common.result.Result
 import com.google.samples.apps.nowinandroid.core.common.result.Result.Success
+import com.google.samples.apps.nowinandroid.core.data.repository.OkNewsRepository
 import com.google.samples.apps.nowinandroid.core.data.util.NetworkMonitor
 import com.google.samples.apps.nowinandroid.core.data.util.RepositoryStrategy
 import com.google.samples.apps.nowinandroid.core.domain.GetOkNewsListUseCase
 import com.google.samples.apps.nowinandroid.core.model.data.OkNews
 import com.google.samples.apps.nowinandroid.core.network.utils.ErrorParser
 import com.google.samples.apps.nowinandroid.core.network.utils.withErrorThrowable
+import com.google.samples.apps.nowinandroid.feature.news.impl.ViewState
+import com.google.samples.apps.nowinandroid.feature.news.impl.ViewState.Failure
+import com.google.samples.apps.nowinandroid.feature.news.impl.ViewState.Loading
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -46,31 +50,32 @@ class OkNewsListViewModel @Inject constructor(
     private val getOkNewsUseCase: GetOkNewsListUseCase,
     private val networkMonitor: NetworkMonitor,
 ) : ViewModel() {
-    private val _newsListState = MutableStateFlow<com.google.samples.apps.nowinandroid.feature.news.impl.ViewState<NewsListSuccess>>(
-        _root_ide_package_.com.google.samples.apps.nowinandroid.feature.news.impl.ViewState.Init)
-    val newsListState: StateFlow<com.google.samples.apps.nowinandroid.feature.news.impl.ViewState<NewsListSuccess>> get() = _newsListState.asStateFlow()
+    private val _newsListState =
+        MutableStateFlow<ViewState<NewsListSuccess>>(
+            ViewState.Init,
+        )
+    val newsListState: StateFlow<ViewState<NewsListSuccess>> get() = _newsListState.asStateFlow()
     private var job: Job? = null
     private val _errorMessages = MutableSharedFlow<String?>()
     val errorMessages: SharedFlow<String?> = _errorMessages.asSharedFlow()
 
     init {
         newsListDataObserver()
+        refreshNewsList()
     }
 
     fun newsListDataObserver() {
         combine(
             networkMonitor.isOnline,
-            getOkNewsUseCase(RepositoryStrategy.OfflineFirst),
+            getOkNewsUseCase(RepositoryStrategy.Local),
         ) { isOnline, result ->
 
             handelResult(result.newsListResult, isOnline)
 
         }.onStart {
-            _newsListState.value = _root_ide_package_.com.google.samples.apps.nowinandroid.feature.news.impl.ViewState.Loading
+            _newsListState.value = ViewState.Loading
         }.catch { error ->
-            _newsListState.value = _root_ide_package_.com.google.samples.apps.nowinandroid.feature.news.impl.ViewState.Failure(
-                error = ErrorParser().withErrorThrowable(error),
-            )
+            handelError(error)
         }.launchIn(viewModelScope)
     }
 
@@ -80,7 +85,7 @@ class OkNewsListViewModel @Inject constructor(
             .onStart {
                 _newsListState.update { state ->
                     when (state) {
-                        is com.google.samples.apps.nowinandroid.feature.news.impl.ViewState.Success -> {
+                        is ViewState.Success -> {
                             state.copy(
                                 data = state.data.copy(
                                     isRefreshing = true,
@@ -88,35 +93,43 @@ class OkNewsListViewModel @Inject constructor(
                             )
                         }
 
-                        else -> _root_ide_package_.com.google.samples.apps.nowinandroid.feature.news.impl.ViewState.Loading
+                        else -> state
                     }
                 }
             }.catch { error ->
-                _errorMessages.emit(ErrorParser().withErrorThrowable(error).message)
+                handelError(error)
             }.launchIn(viewModelScope)
     }
 
-    private suspend fun handelResult(
+    private fun handelError(error: Throwable) {
+        val state = _newsListState.value
+        if (state is ViewState.Success && state.data.newsList.isEmpty())
+            _newsListState.value = Failure(
+                error = ErrorParser().withErrorThrowable(error),
+            )
+    }
+
+    private fun handelResult(
         newsResult: Result<List<OkNews>?>,
         isOnline: Boolean,
         isRefreshing: Boolean = false,
     ) {
         when (newsResult) {
             is Success -> {
-                _newsListState.value = _root_ide_package_.com.google.samples.apps.nowinandroid.feature.news.impl.ViewState.Success(
-                    data = NewsListSuccess(
-                        newsList = newsResult.data ?: emptyList(),
-                        isOnline = isOnline,
-                        isRefreshing = isRefreshing,
-                    ),
-                )
+                _newsListState.value =
+                    ViewState.Success(
+                        data = NewsListSuccess(
+                            newsList = newsResult.data ?: emptyList(),
+                            isOnline = isOnline,
+                            isRefreshing = isRefreshing,
+                        ),
+                    )
             }
 
             is Error -> {
-                _errorMessages.emit(ErrorParser().withErrorThrowable(newsResult).message)
-//                _newsListState.value = Failure(
-//                    error = ErrorParser().withErrorThrowable(newsResult),
-//                )
+                _newsListState.value = Failure(
+                    error = ErrorParser().withErrorThrowable(newsResult),
+                )
             }
 
             else -> {}
