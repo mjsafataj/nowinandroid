@@ -247,34 +247,34 @@ internal fun NiaApp(
                     )
                 }
 
-//                Box(
-//                    // Workaround for https://issuetracker.google.com/338478720
-//                    modifier = Modifier.consumeWindowInsets(
-//                        if (shouldShowTopAppBar) {
-//                            WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
-//                        } else {
-//                            WindowInsets(0, 0, 0, 0)
-//                        },
-//                    ),
-//                ) {
-//                    val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
-//
-//                    val entryProvider = entryProvider {
-//                        okNewsEntry(navigator)
-//                        okNewsDetailEntry(navigator)
-//                        forYouEntry(navigator)
-//                        bookmarksEntry(navigator)
-//                        interestsEntry(navigator)
-//                        topicEntry(navigator)
-//                        searchEntry(navigator)
-//                    }
-//
-//                    NavDisplay(
-//                        entries = appState.navigationState.toEntries(entryProvider),
-//                        sceneStrategy = listDetailStrategy,
-//                        onBack = { navigator.goBack() },
-//                    )
-//                }
+                Box(
+                    // Workaround for https://issuetracker.google.com/338478720
+                    modifier = Modifier.consumeWindowInsets(
+                        if (shouldShowTopAppBar) {
+                            WindowInsets.safeDrawing.only(WindowInsetsSides.Top)
+                        } else {
+                            WindowInsets(0, 0, 0, 0)
+                        },
+                    ),
+                ) {
+                    val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
+
+                    val entryProvider = entryProvider {
+                        okNewsEntry(navigator)
+                        okNewsDetailEntry(navigator)
+                        forYouEntry(navigator)
+                        bookmarksEntry(navigator)
+                        interestsEntry(navigator)
+                        topicEntry(navigator)
+                        searchEntry(navigator)
+                    }
+
+                    NavDisplay(
+                        entries = appState.navigationState.toEntries(entryProvider),
+                        sceneStrategy = listDetailStrategy,
+                        onBack = { navigator.goBack() },
+                    )
+                }
 
                 // TODO: We may want to add padding or spacer when the snackbar is shown so that
                 //  content doesn't display behind it.
