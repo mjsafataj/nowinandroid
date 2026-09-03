@@ -19,6 +19,7 @@ package com.google.samples.apps.nowinandroid.core.network.utils
 import retrofit2.HttpException
 import com.google.samples.apps.nowinandroid.core.model.data.ErrorType
 import java.io.IOException
+import java.net.SocketTimeoutException
 
 class ErrorParser {
     var errorType: ErrorType? = null
@@ -48,15 +49,17 @@ fun ErrorParser.withErrorThrowable(
                     else -> ErrorType.UNKNOWN_REMOTE
                 }
             }
-
+            is SocketTimeoutException -> {
+                this.errorType = ErrorType.TIMEOUT
+                this.message = "Request timed out. Please try again."
+            }
             is IOException -> {
                 this.errorType = ErrorType.NETWORK
-                this.message = throwable.message
+                this.message = "No Network! Please check yor connection."
             }
-
             else -> {
                 this.errorType = ErrorType.UNKNOWN
-                this.message = throwable.message
+                this.message = "Unknown error!"
             }
         }
     }
