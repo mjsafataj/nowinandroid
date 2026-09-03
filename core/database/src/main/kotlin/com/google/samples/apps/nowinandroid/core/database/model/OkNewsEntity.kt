@@ -45,6 +45,8 @@ data class OkNewsEntity(
     val sourceIcon: String,
     @ColumnInfo(name = "category")
     val category: String,
+    @ColumnInfo(name = "time")
+    val time: String,
 )
 
 fun OkNewsEntity.asExternalModel() = OkNews(

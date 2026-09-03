@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import kotlin.collections.map
 
 /**
  * Disk storage backed implementation of the [TopicsRepository].
@@ -48,8 +49,8 @@ internal class OkNewsRepositoryImpl @Inject constructor(
     override fun getNewsFromLocal(): Flow<Result<List<OkNews>>> =
         okNewsDao
             .getAllNews()
-            .map { it.map(OkNewsEntity::asExternalModel) }
-            .asResult()
+            .map { Result.Success(data = it.map(OkNewsEntity::asExternalModel)) }
+            .catch { Result.Error(exception = it) }
             .flowOn(ioDispatcher)
 
     override fun getAllNewsRemote(): Flow<Result<List<OkNews>>> =
@@ -68,31 +69,27 @@ internal class OkNewsRepositoryImpl @Inject constructor(
                         sourceIcon = news.sourceIcon,
                         title = news.title,
                         category = category,
+                        time = System.nanoTime().toString(),
                     )
                 }
             }
 
             if (news.isNotEmpty()) {
-//                okNewsDao.clearAllNews()
                 okNewsDao.insertNewsList(news)
             }
 
             emit(
                 Result.Success(
-                    news.map { it.asExternalModel() }
-                )
+                    news.map { it.asExternalModel() },
+                ),
             )
-        }
-//            .catch { throwable ->
-//            emit(Result.Error(throwable))
-//        }
-            .flowOn(ioDispatcher)
+        }.flowOn(ioDispatcher)
 
     override fun getNews(id: String): Flow<Result<OkNews?>> =
         okNewsDao
             .getNews(id)
-            .map { it?.asExternalModel() }
-            .asResult()
+            .map { Result.Success(data = it?.asExternalModel()) }
+            .catch { Result.Error(exception = it) }
             .flowOn(ioDispatcher)
 
     override fun searchAllOkNews(
@@ -100,8 +97,8 @@ internal class OkNewsRepositoryImpl @Inject constructor(
     ): Flow<Result<List<OkNews>>> =
         okNewsDao
             .searchAllOkNews(query)
-            .map { it.map(OkNewsEntity::asExternalModel) }
-            .asResult()
+            .map { Result.Success(data = it.map(OkNewsEntity::asExternalModel)) }
+            .catch { Result.Error(exception = it) }
             .flowOn(ioDispatcher)
 
     override suspend fun syncWith(synchronizer: Synchronizer): Boolean = true
