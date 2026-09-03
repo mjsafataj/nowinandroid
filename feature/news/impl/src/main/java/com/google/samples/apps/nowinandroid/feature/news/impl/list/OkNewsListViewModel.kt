@@ -56,8 +56,6 @@ class OkNewsListViewModel @Inject constructor(
         )
     val newsListState: StateFlow<ViewState<NewsListSuccess>> get() = _newsListState.asStateFlow()
     private var job: Job? = null
-    private val _errorMessages = MutableSharedFlow<String?>()
-    val errorMessages: SharedFlow<String?> = _errorMessages.asSharedFlow()
 
     init {
         newsListDataObserver()

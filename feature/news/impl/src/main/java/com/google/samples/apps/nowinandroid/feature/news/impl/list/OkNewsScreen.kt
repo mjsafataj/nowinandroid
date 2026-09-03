@@ -25,11 +25,8 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,33 +39,19 @@ import com.google.samples.apps.nowinandroid.core.ui.DevicePreviews
 import com.google.samples.apps.nowinandroid.core.ui.ErrorMessage
 import com.google.samples.apps.nowinandroid.core.ui.ItemNotFound
 import com.google.samples.apps.nowinandroid.core.ui.NetworkError
+import com.google.samples.apps.nowinandroid.feature.news.impl.ViewState
 import com.google.samples.apps.nowinandroid.feature.news.impl.ViewState.Failure
 import com.google.samples.apps.nowinandroid.feature.news.impl.ViewState.Init
 import com.google.samples.apps.nowinandroid.feature.news.impl.ViewState.Loading
 import com.google.samples.apps.nowinandroid.feature.news.impl.ViewState.Success
-import kotlinx.coroutines.flow.collectLatest
-import com.google.samples.apps.nowinandroid.core.ui.LocalSnackbarHostState
-import com.google.samples.apps.nowinandroid.feature.news.impl.ViewState
 
 @Composable
 fun OkNewsListScreen(
     modifier: Modifier = Modifier,
     onNewsClick: (String) -> Unit,
     viewModel: OkNewsListViewModel = hiltViewModel(),
-    snackbarHostState: SnackbarHostState = LocalSnackbarHostState.current,
 ) {
     val newsListState by viewModel.newsListState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(Unit) {
-        viewModel.errorMessages.collectLatest { errorMessage ->
-            if (errorMessage != null) {
-                snackbarHostState.showSnackbar(
-                    message = errorMessage,
-                    duration = SnackbarDuration.Short,
-                )
-            }
-        }
-    }
 
 
     NewsContent(
