@@ -33,9 +33,9 @@ fun EntryProviderScope<NavKey>.okNewsEntry(navigator: Navigator) {
     }
 }
 
-//@OptIn(ExperimentalMaterial3AdaptiveApi::class)
-//fun EntryProviderScope<NavKey>.okNewsDetailEntry(navigator: Navigator) {
-//    entry<OkNewsNavKey> {
-//        OkNewsListScreen(onNewsClick = navigator::navigateToNewsDetails)
-//    }
-//}
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+fun EntryProviderScope<NavKey>.okNewsDetailEntry(navigator: Navigator) {
+    entry<OkNewsNavKey> {
+        OkNewsListScreen(onNewsClick = navigator::navigateToNewsDetails)
+    }
+}

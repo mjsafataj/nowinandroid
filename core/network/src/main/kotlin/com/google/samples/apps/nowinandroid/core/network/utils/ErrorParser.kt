@@ -18,32 +18,46 @@ package com.google.samples.apps.nowinandroid.core.network.utils
 
 import retrofit2.HttpException
 import com.google.samples.apps.nowinandroid.core.model.data.ErrorType
+import java.io.IOException
 
-class GeneralError {
+class ErrorParser {
     var errorType: ErrorType? = null
     var throwable: Throwable? = null
     var message: String? = null
 }
 
 
-fun GeneralError.withErrorMessage(message: String? = null): GeneralError {
+fun ErrorParser.withErrorMessage(message: String? = null): ErrorParser {
     this.message = message
     return this
 }
 
-fun GeneralError.withErrorThrowable(throwable: Throwable? = null): GeneralError {
+fun ErrorParser.withErrorThrowable(
+    throwable: Throwable? = null,
+): ErrorParser {
     this.throwable = throwable
+
     if (throwable != null) {
-        if (throwable is HttpException) {
-            this.errorType = when (throwable.code()) {
-                401, 403 -> ErrorType.AUTHORIZED
-                404 -> ErrorType.NOT_FOUND
-                400 -> ErrorType.BAD_REQUEST
-                in 500..598 -> ErrorType.SERVER_ERROR
-                else -> ErrorType.UNKNOWN_REMOTE
+        when (throwable) {
+            is HttpException -> {
+                this.errorType = when (throwable.code()) {
+                    400 -> ErrorType.BAD_REQUEST
+                    401, 403 -> ErrorType.AUTHORIZED
+                    404 -> ErrorType.NOT_FOUND
+                    in 500..598 -> ErrorType.SERVER_ERROR
+                    else -> ErrorType.UNKNOWN_REMOTE
+                }
             }
-        } else {
-            this.message = throwable.message
+
+            is IOException -> {
+                this.errorType = ErrorType.NETWORK
+                this.message = throwable.message
+            }
+
+            else -> {
+                this.errorType = ErrorType.UNKNOWN
+                this.message = throwable.message
+            }
         }
     }
 

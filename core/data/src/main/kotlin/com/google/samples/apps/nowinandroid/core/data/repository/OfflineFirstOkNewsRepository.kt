@@ -73,7 +73,7 @@ internal class OkNewsRepositoryImpl @Inject constructor(
             }
 
             if (news.isNotEmpty()) {
-                okNewsDao.clearAllNews()
+//                okNewsDao.clearAllNews()
                 okNewsDao.insertNewsList(news)
             }
 
@@ -82,9 +82,11 @@ internal class OkNewsRepositoryImpl @Inject constructor(
                     news.map { it.asExternalModel() }
                 )
             )
-        }.catch { throwable ->
-            emit(Result.Error(throwable))
-        }.flowOn(ioDispatcher)
+        }
+//            .catch { throwable ->
+//            emit(Result.Error(throwable))
+//        }
+            .flowOn(ioDispatcher)
 
     override fun getNews(id: String): Flow<Result<OkNews?>> =
         okNewsDao

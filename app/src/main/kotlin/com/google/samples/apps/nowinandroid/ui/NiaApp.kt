@@ -74,12 +74,13 @@ import com.google.samples.apps.nowinandroid.core.designsystem.theme.GradientColo
 import com.google.samples.apps.nowinandroid.core.designsystem.theme.LocalGradientColors
 import com.google.samples.apps.nowinandroid.core.navigation.Navigator
 import com.google.samples.apps.nowinandroid.core.navigation.toEntries
-import com.google.samples.apps.nowinandroid.feature.bookmarks.impl.navigation.LocalSnackbarHostState
+import com.google.samples.apps.nowinandroid.core.ui.LocalSnackbarHostState
 import com.google.samples.apps.nowinandroid.feature.bookmarks.impl.navigation.bookmarksEntry
 import com.google.samples.apps.nowinandroid.feature.foryou.api.navigation.ForYouNavKey
 import com.google.samples.apps.nowinandroid.feature.foryou.impl.navigation.forYouEntry
 import com.google.samples.apps.nowinandroid.feature.interests.impl.navigation.interestsEntry
 import com.google.samples.apps.nowinandroid.feature.news.api.navigation.OkNewsNavKey
+import com.google.samples.apps.nowinandroid.feature.news.impl.navigation.okNewsDetailEntry
 import com.google.samples.apps.nowinandroid.feature.news.impl.navigation.okNewsEntry
 import com.google.samples.apps.nowinandroid.feature.search.api.navigation.SearchNavKey
 import com.google.samples.apps.nowinandroid.feature.search.impl.navigation.searchEntry
@@ -260,6 +261,7 @@ internal fun NiaApp(
 
                     val entryProvider = entryProvider {
                         okNewsEntry(navigator)
+                        okNewsDetailEntry(navigator)
                         forYouEntry(navigator)
                         bookmarksEntry(navigator)
                         interestsEntry(navigator)
