@@ -48,17 +48,31 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
 }
 
-val backendUrl = providers.fileContents(
+val localProperties = providers.fileContents(
     isolated.rootProject.projectDirectory.file("local.properties")
 ).asText.map { text ->
-    val properties = Properties()
-    properties.load(StringReader(text))
-    properties["BACKEND_URL"]
-}.orElse("http://example.com")
+    Properties().apply {
+        load(StringReader(text))
+    }
+}
+
+val backendUrl = localProperties.map {
+    it.getProperty("BACKEND_URL") ?: "http://example.com"
+}
+
+val newsBackendUrl = localProperties.map {
+    it.getProperty("NEWS_BACKEND_URL") ?: "http://example.com"
+}
 
 androidComponents {
     onVariants {
         it.buildConfigFields!!.put("BACKEND_URL", backendUrl.map { value ->
+            BuildConfigField(type = "String", value = """"$value"""", comment = null)
+        })
+    }
+
+    onVariants {
+        it.buildConfigFields!!.put("NEWS_BACKEND_URL", newsBackendUrl.map { value ->
             BuildConfigField(type = "String", value = """"$value"""", comment = null)
         })
     }

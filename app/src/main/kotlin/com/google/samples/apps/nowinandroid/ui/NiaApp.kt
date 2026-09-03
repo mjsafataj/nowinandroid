@@ -79,6 +79,9 @@ import com.google.samples.apps.nowinandroid.feature.bookmarks.impl.navigation.bo
 import com.google.samples.apps.nowinandroid.feature.foryou.api.navigation.ForYouNavKey
 import com.google.samples.apps.nowinandroid.feature.foryou.impl.navigation.forYouEntry
 import com.google.samples.apps.nowinandroid.feature.interests.impl.navigation.interestsEntry
+import com.google.samples.apps.nowinandroid.feature.news.api.navigation.OkNewsNavKey
+import com.google.samples.apps.nowinandroid.feature.news.impl.navigation.okNewsDetailEntry
+import com.google.samples.apps.nowinandroid.feature.news.impl.navigation.okNewsEntry
 import com.google.samples.apps.nowinandroid.feature.search.api.navigation.SearchNavKey
 import com.google.samples.apps.nowinandroid.feature.search.impl.navigation.searchEntry
 import com.google.samples.apps.nowinandroid.feature.settings.impl.SettingsDialog
@@ -220,7 +223,7 @@ internal fun NiaApp(
                 // Only show the top app bar on top level destinations.
                 var shouldShowTopAppBar = false
 
-                if (appState.navigationState.currentKey in appState.navigationState.topLevelKeys) {
+                if (appState.navigationState.currentKey in appState.navigationState.topLevelKeys ) {
                     shouldShowTopAppBar = true
 
                     val destination = TOP_LEVEL_NAV_ITEMS[appState.navigationState.currentTopLevelKey]
@@ -257,6 +260,8 @@ internal fun NiaApp(
                     val listDetailStrategy = rememberListDetailSceneStrategy<NavKey>()
 
                     val entryProvider = entryProvider {
+                        okNewsEntry(navigator)
+                        okNewsDetailEntry(navigator)
                         forYouEntry(navigator)
                         bookmarksEntry(navigator)
                         interestsEntry(navigator)
