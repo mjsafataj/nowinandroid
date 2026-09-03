@@ -21,10 +21,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import com.google.samples.apps.nowinandroid.core.navigation.Navigator
+import com.google.samples.apps.nowinandroid.feature.news.api.navigation.OkNewsDetailNavKey
 import com.google.samples.apps.nowinandroid.feature.news.api.navigation.OkNewsNavKey
 import com.google.samples.apps.nowinandroid.feature.news.api.navigation.navigateToNewsDetails
-import com.google.samples.apps.nowinandroid.feature.news.impl.OkNewsListScreen
-import com.google.samples.apps.nowinandroid.feature.news.impl.OkNewsViewModel
+import com.google.samples.apps.nowinandroid.feature.news.impl.detail.NewsDetailScreen
+import com.google.samples.apps.nowinandroid.feature.news.impl.list.OkNewsListScreen
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.okNewsEntry(navigator: Navigator) {
@@ -35,7 +36,12 @@ fun EntryProviderScope<NavKey>.okNewsEntry(navigator: Navigator) {
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 fun EntryProviderScope<NavKey>.okNewsDetailEntry(navigator: Navigator) {
-    entry<OkNewsNavKey> {
-        OkNewsListScreen(onNewsClick = navigator::navigateToNewsDetails)
+    entry<OkNewsDetailNavKey> { key ->
+
+        val id = key.newsId
+        NewsDetailScreen(
+            newsId = id,
+            onBackClick = { navigator.goBack() },
+        )
     }
 }

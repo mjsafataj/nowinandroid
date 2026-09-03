@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package com.google.samples.apps.nowinandroid.feature.news.impl
+package com.google.samples.apps.nowinandroid.feature.news.impl.list
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,12 +48,13 @@ import com.google.samples.apps.nowinandroid.feature.news.impl.ViewState.Loading
 import com.google.samples.apps.nowinandroid.feature.news.impl.ViewState.Success
 import kotlinx.coroutines.flow.collectLatest
 import com.google.samples.apps.nowinandroid.core.ui.LocalSnackbarHostState
+import com.google.samples.apps.nowinandroid.feature.news.impl.ViewState
 
 @Composable
 fun OkNewsListScreen(
     modifier: Modifier = Modifier,
     onNewsClick: (String) -> Unit,
-    viewModel: OkNewsViewModel = hiltViewModel(),
+    viewModel: OkNewsListViewModel = hiltViewModel(),
     snackbarHostState: SnackbarHostState = LocalSnackbarHostState.current,
 ) {
     val newsListState by viewModel.newsListState.collectAsStateWithLifecycle()
